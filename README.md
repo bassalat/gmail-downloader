@@ -11,6 +11,46 @@ A Python tool for downloading and managing Gmail messages using the Gmail API. D
 - **Organized Storage** - Emails saved as JSON files, attachments in separate directories
 - **CLI Interface** - Easy command-line interface for all operations
 - **Python Module** - Import and use in your own scripts
+- **Multi-Account Support** - Manage multiple Gmail accounts with profile switching
+- **Claude Code Integration** - Slash commands for instant setup in any project
+
+## Quick Start (Claude Code Users)
+
+If you're using [Claude Code](https://claude.com/claude-code), you can set up Gmail access in any project with slash commands:
+
+### One-Time Initial Setup
+
+1. **Install the account manager:**
+   ```bash
+   # The account manager is at ~/.gmail-accounts/
+   # Clone this repo first if you haven't
+   ```
+
+2. **Add your first Gmail account:**
+   ```bash
+   cd ~/.gmail-accounts
+   python account_manager.py add personal ~/path/to/credentials.json
+   ```
+
+3. **Copy slash commands to Claude Code:**
+   ```bash
+   # The slash commands are in .claude/commands/
+   # They'll be available in all projects
+   ```
+
+### Using in Projects
+
+In any project directory with Claude Code:
+
+```
+You: /gmail-setup
+Claude: [Shows account selection, sets up .gmail-data/ directory]
+
+You: /gmail-fetch from:boss@company.com subject:budget
+Claude: [Downloads emails and analyzes them for you]
+```
+
+That's it! The slash commands handle everything automatically.
 
 ## Setup
 
@@ -131,6 +171,94 @@ message_ids = [msg['id'] for msg in messages[:10]]
 saved_files = client.batch_download(message_ids, show_progress=True)
 print(f"Downloaded {len(saved_files)} emails")
 ```
+
+## Managing Multiple Gmail Accounts
+
+The account manager allows you to work with multiple Gmail accounts across different projects.
+
+### Account Manager Location
+
+The account manager is installed at `~/.gmail-accounts/` and stores credentials for all your Gmail accounts.
+
+### Adding Accounts
+
+```bash
+# Add a new account profile
+cd ~/.gmail-accounts
+python account_manager.py add work ~/path/to/work-credentials.json
+python account_manager.py add personal ~/path/to/personal-credentials.json
+python account_manager.py add client-acme ~/path/to/client-credentials.json
+```
+
+### Listing Accounts
+
+```bash
+python ~/.gmail-accounts/account_manager.py list
+```
+
+### Setting Up a Project
+
+```bash
+# In your project directory
+python ~/.gmail-accounts/account_manager.py setup work .
+```
+
+This copies the credentials for the "work" account to `.gmail-data/` in your current project.
+
+### Syncing Tokens After Authentication
+
+After first-time authentication in a project, sync the token back to the account storage:
+
+```bash
+python ~/.gmail-accounts/account_manager.py sync
+```
+
+This saves the token so future projects using the same account won't need re-authentication.
+
+### Directory Structure
+
+```
+~/.gmail-accounts/
+├── account_manager.py
+├── work/
+│   ├── credentials.json
+│   └── token.json
+├── personal/
+│   ├── credentials.json
+│   └── token.json
+└── client-acme/
+    ├── credentials.json
+    └── token.json
+
+your-project/
+├── .gmail-data/
+│   ├── credentials.json      # Copied from account profile
+│   ├── token.json            # Generated on first auth
+│   └── downloads/
+│       ├── emails/
+│       └── attachments/
+├── .gmail-config             # Tracks which account is used
+├── gmail_client.py           # The client module
+└── .gitignore               # Protects .gmail-data/
+```
+
+### Using Different Accounts in Different Projects
+
+**Project A (Work emails):**
+```bash
+cd ~/projects/work-project
+python ~/.gmail-accounts/account_manager.py setup work .
+python -c "from gmail_client import GmailClient; c = GmailClient(); c.authenticate()"
+```
+
+**Project B (Personal emails):**
+```bash
+cd ~/projects/personal-project
+python ~/.gmail-accounts/account_manager.py setup personal .
+python -c "from gmail_client import GmailClient; c = GmailClient(); c.authenticate()"
+```
+
+Each project uses its own account credentials independently.
 
 ## Gmail Query Syntax
 

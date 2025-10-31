@@ -1,0 +1,19 @@
+Add multi-account support and Claude Code integration
+
+Features:
+- Multi-account management system (~/.gmail-accounts/)
+- Account profiles for managing multiple Gmail accounts
+- Per-project .gmail-data/ directory structure
+- Automatic credential detection and switching
+- Claude Code slash commands (/gmail-setup, /gmail-fetch)
+- Updated gmail_client.py to support account profiles
+- Comprehensive documentation for multi-account workflows
+
+Usage:
+- /gmail-setup: Set up Gmail in any project with account selection
+- /gmail-fetch: Download emails for Claude analysis
+- Account manager: Add, list, and manage Gmail account profiles
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
+
+Co-Authored-By: Claude <noreply@anthropic.com>

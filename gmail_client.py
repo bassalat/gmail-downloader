@@ -27,9 +27,9 @@ SCOPES = ['https://www.googleapis.com/auth/gmail.readonly']
 class GmailClient:
     """Client for interacting with Gmail API."""
 
-    def __init__(self, credentials_path: str = 'credentials.json',
-                 token_path: str = 'token.json',
-                 download_dir: str = 'downloads'):
+    def __init__(self, credentials_path: str = None,
+                 token_path: str = None,
+                 download_dir: str = None):
         """
         Initialize Gmail client.
 
@@ -38,9 +38,18 @@ class GmailClient:
             token_path: Path where token will be saved/loaded
             download_dir: Base directory for downloaded emails
         """
-        self.credentials_path = credentials_path
-        self.token_path = token_path
-        self.download_dir = Path(download_dir)
+        # Check for .gmail-data directory (multi-account setup)
+        gmail_data_dir = Path('.gmail-data')
+        if gmail_data_dir.exists():
+            self.credentials_path = credentials_path or str(gmail_data_dir / 'credentials.json')
+            self.token_path = token_path or str(gmail_data_dir / 'token.json')
+            self.download_dir = Path(download_dir or (gmail_data_dir / 'downloads'))
+        else:
+            # Fall back to old behavior
+            self.credentials_path = credentials_path or 'credentials.json'
+            self.token_path = token_path or 'token.json'
+            self.download_dir = Path(download_dir or 'downloads')
+
         self.service = None
         self.creds = None
 

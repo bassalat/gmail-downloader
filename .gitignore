@@ -1,6 +1,8 @@
 # Token and authentication
 token.json
 credentials.json
+.gmail-data/
+.gmail-config
 
 # Downloaded data
 downloads/
